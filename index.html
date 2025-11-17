@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Achievers: Complete Learning Platform</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#4f46e5',
+                        'secondary': '#eef2ff',
+                        'accent': '#f59e0b',
+                        'success': '#10b981',
+                        'warning': '#f59e0b',
+                        'error': '#ef4444',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+        .progress-bar {
+            height: 12px;
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            transition: width 0.5s ease-out;
+        }
+        .page-transition {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .welcome-center {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        .teacher-profile {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1rem;
+        }
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+        }
+        .video-call-container {
+            background: #1a202c;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans min-h-screen flex">
+    <!-- Mobile Menu Toggle Button -->
+    <button id="menu-toggle" class="lg:hidden fixed top-4 left-4 z-50 p-3 bg-primary text-white rounded-full shadow-lg hover:bg-indigo-700 transition duration-150 focus:outline-none focus:ring-4 focus:ring-primary/50 hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+        </svg>
+    </button>
+
+    <!-- Sidebar / Navigation -->
+    <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 lg:relative z-40 w-64 bg-white border-r border-gray-200 p-6 flex-col shadow-2xl lg:shadow-xl hidden">
+        <!-- Logo/Title -->
+        <div class="mb-8 flex items-center">
+            <span class="text-3xl font-extrabold text-primary">The Achievers</span>
+        </div>
+
+        <!-- User Info Section -->
+        <div id="user-info" class="mb-6 p-3 bg-secondary rounded-xl">
+            <p class="text-sm font-medium text-gray-600">Welcome,</p>
+            <p id="sidebar-username" class="font-semibold text-primary">User</p>
+            <p id="sidebar-role" class="text-xs text-gray-500">Role</p>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav id="nav-links" class="flex-grow space-y-2">
+            <!-- Links will be injected here -->
+        </nav>
+
+        <!-- Logout -->
+        <div class="mt-auto pt-4 border-t border-gray-200">
+            <button id="logout-btn" class="w-full text-left p-3 flex items-center rounded-xl text-red-500 hover:bg-red-50 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3v-5m3-8h6a3 3 0 013 3v1" />
+                </svg>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="main-dashboard" class="flex-1 p-4 sm:p-8 lg:p-10 overflow-y-auto hidden">
+        <!-- Header and Role Switcher -->
+        <header class="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center">
+            <div class="w-full text-center">
+                <h1 class="text-4xl font-extrabold text-gray-900 leading-tight">
+                    <span id="current-page-title" class="text-primary"></span>
+                </h1>
+                <p id="current-greeting" class="text-gray-500 mt-2"></p>
+            </div>
+
+            <!-- Role Selector -->
+            <div class="mt-4 sm:mt-0 flex items-center bg-white rounded-xl shadow-md p-1">
+                <span class="text-sm font-medium text-gray-600 mr-2 hidden sm:inline">Viewing as:</span>
+                <button id="role-teacher-btn" data-role="teacher" class="role-btn px-4 py-2 text-sm font-semibold rounded-lg transition">Teacher</button>
+                <button id="role-student-btn" data-role="student" class="role-btn px-4 py-2 text-sm font-semibold rounded-lg transition ml-1">Student</button>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div id="dashboard-content" class="fade-in">
+            <!-- Content will be injected here -->
+        </div>
+    </main>
+
+    <!-- Authentication Pages -->
+    <div id="auth-container" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 flex items-center justify-center p-4 page-transition">
+        <!-- Sign In Page -->
+        <div id="signin-page" class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md page-transition">
+            <div class="welcome-center">
+                <h2 class="text-3xl font-bold text-primary mb-2">The Achievers</h2>
+                <p class="text-gray-600 mb-6">Sign In to Your Account</p>
+            </div>
+
+            <form id="signin-form" class="space-y-4">
+                <input type="email" id="signin-email" placeholder="Email Address" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+                <input type="password" id="signin-password" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+
+                <button type="submit" id="signin-submit-btn" class="w-full p-3 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition duration-150">
+                    Sign In
+                </button>
+
+                <p id="signin-error-message" class="text-red-500 text-center text-sm hidden"></p>
+                <p id="signin-success-message" class="text-green-500 text-center text-sm hidden">Success! Redirecting...</p>
+            </form>
+
+            <button id="go-to-signup" class="w-full mt-4 text-sm text-primary hover:underline transition">
+                Don't have an account? Create one now
+            </button>
+
+            <div class="mt-6 p-4 bg-secondary rounded-lg">
+                <p class="text-sm text-primary font-medium mb-2">Demo Credentials:</p>
+                <ul class="text-xs text-gray-600 space-y-1">
+                    <li>Email: <span class="font-mono">teacher@example.com</span> / Password: <span class="font-mono">password</span></li>
+                    <li>Email: <span class="font-mono">student@example.com</span> / Password: <span class="font-mono">password</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Sign Up Page -->
+        <div id="signup-page" class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md page-transition hidden">
+            <div class="welcome-center">
+                <h2 class="text-3xl font-bold text-primary mb-2">Create Account</h2>
+                <p class="text-gray-600 mb-6">Join The Achievers Community</p>
+            </div>
+
+            <form id="signup-form" class="space-y-4">
+                <div>
+                    <input type="text" id="signup-name" placeholder="Full Name" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+                </div>
+                
+                <div>
+                    <input type="email" id="signup-email" placeholder="Email Address" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+                </div>
+
+                <div>
+                    <input type="password" id="signup-password" placeholder="Password (min 6 characters)" minlength="6" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+                </div>
+
+                <div>
+                    <input type="password" id="signup-confirm-password" placeholder="Confirm Password" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+                </div>
+
+                <!-- Role Selection -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">I am a:</label>
+                    <div class="flex space-x-4">
+                        <label class="flex items-center space-x-2 p-3 border border-gray-300 rounded-xl flex-1 cursor-pointer hover:bg-secondary transition">
+                            <input type="radio" name="user-role" value="teacher" class="text-primary focus:ring-primary" required>
+                            <span class="font-medium text-gray-800">Teacher</span>
+                        </label>
+                        <label class="flex items-center space-x-2 p-3 border border-gray-300 rounded-xl flex-1 cursor-pointer hover:bg-secondary transition">
+                            <input type="radio" name="user-role" value="student" class="text-primary focus:ring-primary">
+                            <span class="font-medium text-gray-800">Student</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" id="signup-submit-btn" class="w-full p-3 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition duration-150">
+                    Create Account
+                </button>
+
+                <p id="signup-error-message" class="text-red-500 text-center text-sm hidden"></p>
+                <p id="signup-success-message" class="text-green-500 text-center text-sm hidden">Account created! Redirecting...</p>
+            </form>
+
+            <button id="go-to-signin" class="w-full mt-4 text-sm text-primary hover:underline transition">
+                Already have an account? Sign in
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize all data in localStorage
+        const initializeData = () => {
+            // Users database
+            const storedUsers = localStorage.getItem('achievers_users');
+            if (!storedUsers) {
+                const defaultUsers = {
+                    'teacher@example.com': {
+                        password: 'password',
+                        role: 'teacher',
+                        name: 'Demo Teacher'
+                    },
+                    'student@example.com': {
+                        password: 'password',
+                        role: 'student',
+                        name: 'Demo Student'
+                    }
+                };
+                localStorage.setItem('achievers_users', JSON.stringify(defaultUsers));
+            }
+
+            // Teacher assignments
+            const storedTeacherAssignments = localStorage.getItem('achievers_teacher_assignments');
+            if (!storedTeacherAssignments) {
+                const defaultTeacherAssignments = [
+                    {
+                        id: 'assignment1',
+                        title: 'Photosynthesis Lab Report',
+                        subject: 'Science',
+                        dueDate: '2023-10-28',
+                        instructions: 'Complete the lab report based on our photosynthesis experiment.',
+                        status: 'active'
+                    },
+                    {
+                        id: 'assignment2',
+                        title: 'Algebra Practice Problems',
+                        subject: 'Mathematics',
+                        dueDate: '2023-10-25',
+                        instructions: 'Solve the algebra problems on pages 45-48.',
+                        status: 'active'
+                    },
+                    {
+                        id: 'assignment3',
+                        title: 'Ancient Civilizations Essay',
+                        subject: 'History',
+                        dueDate: '2023-11-05',
+                        instructions: 'Write a 500-word essay about ancient civilizations.',
+                        status: 'active'
+                    }
+                ];
+                localStorage.setItem('achievers_teacher_assignments', JSON.stringify(defaultTeacherAssignments));
+            }
+
+            // Teacher resources
+            const storedTeacherResources = localStorage.getItem('achievers_teacher_resources');
+            if (!storedTeacherResources) {
+                const defaultTeacherResources = [
+                    {
+                        id: 'resource1',
+                        title: 'Algebra Basics',
+                        subject: 'Mathematics',
+                        gradeLevel: 'Grade 6',
+                        description: 'Basic algebra concepts and practice problems'
+                    },
+                    {
+                        id: 'resource2',
+                        title: 'Photosynthesis Guide',
+                        subject: 'Science',
+                        gradeLevel: 'Grade 5',
+                        description: 'Complete guide to photosynthesis process'
+                    },
+                    {
+                        id: 'resource3',
+                        title: 'Grammar Rules',
+                        subject: 'English',
+                        gradeLevel: 'Grade 6',
+                        description: 'Essential grammar rules and examples'
+                    },
+                    {
+                        id: 'resource4',
+                        title: 'Ancient Civilizations',
+                        subject: 'History',
+                        gradeLevel: 'Grade 5',
+                        description: 'Overview of ancient civilizations'
+                    }
+                ];
+                localStorage.setItem('achievers_teacher_resources', JSON.stringify(defaultTeacherResources));
+            }
+
+            // Student assignments
+            const storedStudentAssignments = localStorage.getItem('achievers_student_assignments');
+            if (!storedStudentAssignments) {
+                const defaultStudentAssignments = [
+                    {
+                        id: 'assignment1',
+                        title: 'Photosynthesis Lab Report',
+                        subject: 'Science',
+                        dueDate: '2023-10-28',
+                        status: 'pending',
+                        submitted: false,
+                        grade: null
+                    },
+                    {
+                        id: 'assignment2',
+                        title: 'Ecosystems Quiz',
+                        subject: 'Science',
+                        dueDate: '2023-10-20',
+                        status: 'completed',
+                        submitted: true,
+                        grade: 92
+                    },
+                    {
+                        id: 'assignment3',
+                        title: 'History Research Outline',
+                        subject: 'History',
+                        dueDate: '2023-11-05',
+                        status: 'pending',
+                        submitted: false,
+                        grade: null
+                    }
+                ];
+                localStorage.setItem('achievers_student_assignments', JSON.stringify(defaultStudentAssignments));
+            }
+
+            // Student achievements
+            const storedStudentAchievements = localStorage.getItem('achievers_student_achievements');
+            if (!storedStudentAchievements) {
+                const defaultStudentAchievements = [
+                    {
+                        id: 'achievement1',
+                        title: 'Bookworm',
+                        description: 'Read 10 books',
+                        icon: '📚',
+                        unlocked: true
+                    },
+                    {
+                        id: 'achievement2',
+                        title: 'Quick Learner',
+                        description: 'Complete 5 assignments early',
+                        icon: '⚡',
+                        unlocked: true
+                    },
+                    {
+                        id: 'achievement3',
+                        title: 'Science Whiz',
+                        description: 'Score 90%+ on 3 science tests',
+                        icon: '🔬',
+                        unlocked: true
+                    },
+                    {
+                        id: 'achievement4',
+                        title: 'Math Master',
+                        description: 'Score 95% on math final',
+                        icon: '🏆',
+                        unlocked: false,
+                        progress: 90
+                    },
+                    {
+                        id: 'achievement5',
+                        title: 'Global Explorer',
+                        description: 'Complete world history unit',
+                        icon: '🌍',
+                        unlocked: false,
+                        progress: 60
+                    },
+                    {
+                        id: 'achievement6',
+                        title: 'Writing Pro',
+                        description: 'Submit 5 essays with A grade',
+                        icon: '✍️',
+                        unlocked: false,
+                        progress: 40
+                    }
+                ];
+                localStorage.setItem('achievers_student_achievements', JSON.stringify(defaultStudentAchievements));
+            }
+
+            // Student grades
+            const storedStudentGrades = localStorage.getItem('achievers_student_grades');
+            if (!storedStudentGrades) {
+                const defaultStudentGrades = [
+                    {
+                        subject: 'Mathematics',
+                        currentGrade: 88,
+                        trend: 'up',
+                        lastAssignment: 'Algebra Practice: 92%',
+                        classAverage: 84
+                    },
+                    {
+                        subject: 'Science',
+                        currentGrade: 92,
+                        trend: 'up',
+                        lastAssignment: 'Ecosystems Quiz: 92%',
+                        classAverage: 79
+                    },
+                    {
+                        subject: 'English',
+                        currentGrade: 85,
+                        trend: 'up',
+                        lastAssignment: 'Reading Response: 88%',
+                        classAverage: 88
+                    },
+                    {
+                        subject: 'History',
+                        currentGrade: 78,
+                        trend: 'down',
+                        lastAssignment: 'Ancient Civilizations: 72%',
+                        classAverage: 82
+                    }
+                ];
+                localStorage.setItem('achievers_student_grades', JSON.stringify(defaultStudentGrades));
+            }
+
+            // Teacher profiles
+            const storedTeacherProfiles = localStorage.getItem('achievers_teacher_profiles');
+            if (!storedTeacherProfiles) {
+                const defaultTeacherProfiles = {
+                    'teacher@example.com': {
+                        qualifications: 'M.Ed. in Science Education, B.Sc. in Biology',
+                        experience: '8 years teaching experience',
+                        bio: 'Passionate about making science accessible and exciting for all students.',
+                        specialization: 'Science and Mathematics',
+                        contact: 'teacher@example.com'
+                    }
+                };
+                localStorage.setItem('achievers_teacher_profiles', JSON.stringify(defaultTeacherProfiles));
+            }
+
+            // Online classes and chat
+            const storedChatMessages = localStorage.getItem('achievers_chat_messages');
+            if (!storedChatMessages) {
+                const defaultChatMessages = [
+                    {
+                        id: 'msg1',
+                        sender: 'teacher@example.com',
+                        senderName: 'Demo Teacher',
+                        message: 'Welcome to our online class! Please make sure to complete the pre-reading.',
+                        timestamp: new Date().toISOString(),
+                        type: 'announcement'
+                    },
+                    {
+                        id: 'msg2',
+                        sender: 'student@example.com',
+                        senderName: 'Demo Student',
+                        message: 'Thank you! I have a question about the assignment.',
+                        timestamp: new Date().toISOString(),
+                        type: 'message'
+                    }
+                ];
+                localStorage.setItem('achievers_chat_messages', JSON.stringify(defaultChatMessages));
+            }
+        };
+
+        // Global state
+        let users = JSON.parse(localStorage.getItem('achievers_users') || '{}');
+        let currentUser = null;
+        let currentRole = null;
+        let currentPage = 'dashboard';
+
+        // DOM Elements
+        const elements = {
+            authContainer: document.getElementById('auth-container'),
+            signinPage: document.getElementById('signin-page'),
+            signupPage: document.getElementById('signup-page'),
+            dashboard: document.getElementById('main-dashboard'),
+            sidebar: document.getElementById('sidebar'),
+            menuToggle: document.getElementById('menu-toggle'),
+            
+            // Sign In elements
+            signinForm: document.getElementById('signin-form'),
+            signinSubmitBtn: document.getElementById('signin-submit-btn'),
+            signinErrorMessage: document.getElementById('signin-error-message'),
+            signinSuccessMessage: document.getElementById('signin-success-message'),
+            goToSignup: document.getElementById('go-to-signup'),
+            
+            // Sign Up elements
+            signupForm: document.getElementById('signup-form'),
+            signupSubmitBtn: document.getElementById('signup-submit-btn'),
+            signupErrorMessage: document.getElementById('signup-error-message'),
+            signupSuccessMessage: document.getElementById('signup-success-message'),
+            goToSignin: document.getElementById('go-to-signin'),
+            
+            // Dashboard elements
+            logoutBtn: document.getElementById('logout-btn'),
+            userInfo: document.getElementById('user-info'),
+            sidebarUsername: document.getElementById('sidebar-username'),
+            sidebarRole: document.getElementById('sidebar-role'),
+            dashboardContent: document.getElementById('dashboard-content'),
+            currentPageTitle: document.getElementById('current-page-title'),
+            currentGreeting: document.getElementById('current-greeting'),
+            roleButtons: document.querySelectorAll('.role-btn'),
+            navLinks: document.getElementById('nav-links')
+        };
+
+        // Page navigation functions
+        const showSigninPage = () => {
+            elements.signupPage.classList.add('hidden');
+            elements.signinPage.classList.remove('hidden');
+        };
+
+        const showSignupPage = () => {
+            elements.signinPage.classList.add('hidden');
+            elements.signupPage.classList.remove('hidden');
+        };
+
+        // Check if user is already logged in
+        const checkExistingAuth = () => {
+            const savedAuth = localStorage.getItem('achievers_current_user');
+            if (savedAuth) {
+                const authData = JSON.parse(savedAuth);
+                // Verify user still exists
+                if (users[authData.email]) {
+                    currentUser = authData;
+                    currentRole = authData.role;
+                    showDashboard();
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        // Show dashboard
+        const showDashboard = () => {
+            elements.authContainer.classList.add('hidden');
+            elements.dashboard.classList.remove('hidden');
+            elements.sidebar.classList.remove('hidden');
+            elements.menuToggle.classList.remove('hidden');
+            updateUserInfo();
+            switchRole(currentUser.role);
+            switchPage('dashboard');
+        };
+
+        // Show auth pages
+        const showAuth = () => {
+            elements.dashboard.classList.add('hidden');
+            elements.sidebar.classList.add('hidden');
+            elements.menuToggle.classList.add('hidden');
+            elements.authContainer.classList.remove('hidden');
+            showSigninPage();
+        };
+
+        // Update user info in sidebar
+        const updateUserInfo = () => {
+            if (currentUser) {
+                elements.sidebarUsername.textContent = currentUser.name;
+                elements.sidebarRole.textContent = currentUser.role === 'teacher' ? 'Educator' : 'Student';
+            }
+        };
+
+        // Save users to localStorage
+        const saveUsers = () => {
+            localStorage.setItem('achievers_users', JSON.stringify(users));
+        };
+
+        // Save current user to localStorage
+        const saveCurrentUser = (userData) => {
+            localStorage.setItem('achievers_current_user', JSON.stringify(userData));
+        };
+
+        // Clear current user from localStorage
+        const clearCurrentUser = () => {
+            localStorage.removeItem('achievers_current_user');
+        };
+
+        // Sign In handler
+        elements.signinForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            elements.signinErrorMessage.classList.add('hidden');
+            elements.signinSuccessMessage.classList.add('hidden');
+            elements.signinSubmitBtn.disabled = true;
+
+            const email = document.getElementById('signin-email').value.trim().toLowerCase();
+            const password = document.getElementById('signin-password').value;
+
+            try {
+                // Validation
+                if (!email || !password) {
+                    throw new Error('Email and password are required');
+                }
+
+                if (!email.includes('@')) {
+                    throw new Error('Please enter a valid email address');
+                }
+
+                // Check if user exists
+                if (!users[email]) {
+                    throw new Error('No account found with this email');
+                }
+
+                // Check password
+                if (users[email].password !== password) {
+                    throw new Error('Invalid password');
+                }
+
+                // Login successful
+                currentUser = {
+                    email: email,
+                    role: users[email].role,
+                    name: users[email].name
+                };
+                currentRole = users[email].role;
+
+                // Save current user
+                saveCurrentUser(currentUser);
+
+                // Show success and redirect
+                elements.signinSuccessMessage.classList.remove('hidden');
+                setTimeout(() => {
+                    showDashboard();
+                    elements.signinForm.reset();
+                }, 1000);
+
+            } catch (error) {
+                elements.signinErrorMessage.textContent = error.message;
+                elements.signinErrorMessage.classList.remove('hidden');
+            } finally {
+                elements.signinSubmitBtn.disabled = false;
+            }
+        });
+
+        // Sign Up handler
+        elements.signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            elements.signupErrorMessage.classList.add('hidden');
+            elements.signupSuccessMessage.classList.add('hidden');
+            elements.signupSubmitBtn.disabled = true;
+
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('signup-confirm-password').value;
+            const roleInput = document.querySelector('input[name="user-role"]:checked');
+
+            try {
+                // Validation
+                if (!name || !email || !password || !confirmPassword) {
+                    throw new Error('All fields are required');
+                }
+
+                if (!email.includes('@')) {
+                    throw new Error('Please enter a valid email address');
+                }
+
+                if (password.length < 6) {
+                    throw new Error('Password must be at least 6 characters long');
+                }
+
+                if (password !== confirmPassword) {
+                    throw new Error('Passwords do not match');
+                }
+
+                if (!roleInput) {
+                    throw new Error('Please select a role (Teacher or Student)');
+                }
+
+                // Check if user already exists
+                if (users[email]) {
+                    throw new Error('An account with this email already exists');
+                }
+
+                // Create new user
+                const role = roleInput.value;
+                users[email] = {
+                    password: password,
+                    role: role,
+                    name: name
+                };
+
+                // Save users to localStorage
+                saveUsers();
+
+                // Set current user
+                currentUser = {
+                    email: email,
+                    role: role,
+                    name: name
+                };
+                currentRole = role;
+
+                // Save current user
+                saveCurrentUser(currentUser);
+
+                // Show success and redirect
+                elements.signupSuccessMessage.classList.remove('hidden');
+                setTimeout(() => {
+                    showDashboard();
+                    elements.signupForm.reset();
+                }, 1500);
+
+            } catch (error) {
+                elements.signupErrorMessage.textContent = error.message;
+                elements.signupErrorMessage.classList.remove('hidden');
+            } finally {
+                elements.signupSubmitBtn.disabled = false;
+            }
+        });
+
+        // Page navigation handlers
+        elements.goToSignup.addEventListener('click', showSignupPage);
+        elements.goToSignin.addEventListener('click', showSigninPage);
+
+        // Logout handler
+        elements.logoutBtn.addEventListener('click', () => {
+            clearCurrentUser();
+            currentUser = null;
+            currentRole = null;
+            currentPage = 'dashboard';
+            showAuth();
+            elements.signinForm.reset();
+            elements.signupForm.reset();
+        });
+
+        // Data management functions
+        const getTeacherAssignments = () => {
+            return JSON.parse(localStorage.getItem('achievers_teacher_assignments') || '[]');
+        };
+
+        const saveTeacherAssignments = (assignments) => {
+            localStorage.setItem('achievers_teacher_assignments', JSON.stringify(assignments));
+        };
+
+        const getTeacherResources = () => {
+            return JSON.parse(localStorage.getItem('achievers_teacher_resources') || '[]');
+        };
+
+        const saveTeacherResources = (resources) => {
+            localStorage.setItem('achievers_teacher_resources', JSON.stringify(resources));
+        };
+
+        const getStudentAssignments = () => {
+            return JSON.parse(localStorage.getItem('achievers_student_assignments') || '[]');
+        };
+
+        const saveStudentAssignments = (assignments) => {
+            localStorage.setItem('achievers_student_assignments', JSON.stringify(assignments));
+        };
+
+        const getStudentAchievements = () => {
+            return JSON.parse(localStorage.getItem('achievers_student_achievements') || '[]');
+        };
+
+        const saveStudentAchievements = (achievements) => {
+            localStorage.setItem('achievers_student_achievements', JSON.stringify(achievements));
+        };
+
+        const getStudentGrades = () => {
+            return JSON.parse(localStorage.getItem('achievers_student_grades') || '[]');
+        };
+
+        const saveStudentGrades = (grades) => {
+            localStorage.setItem('achievers_student_grades', JSON.stringify(grades));
+        };
+
+        const getTeacherProfiles = () => {
+            return JSON.parse(localStorage.getItem('achievers_teacher_profiles') || '{}');
+        };
+
+        const saveTeacherProfiles = (profiles) => {
+            localStorage.setItem('achievers_teacher_profiles', JSON.stringify(profiles));
+        };
+
+        const getChatMessages = () => {
+            return JSON.parse(localStorage.getItem('achievers_chat_messages') || '[]');
+        };
+
+        const saveChatMessages = (messages) => {
+            localStorage.setItem('achievers_chat_messages', JSON.stringify(messages));
+        };
+
+        // Page templates and content
+        const pageContent = {
+            teacher: {
+                dashboard: {
+                    title: 'Teacher Dashboard',
+                    greeting: 'Manage your class, set goals, and view analytics.',
+                    content: () => {
+                        const assignments = getTeacherAssignments();
+                        const pendingAssignments = assignments.filter(a => a.status === 'active').length;
+                        
+                        return `
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="bg-white p-6 rounded-2xl shadow-lg border-b-4 border-primary card">
+                                    <div class="text-xs font-semibold text-primary uppercase mb-2">Quarterly Goal Status</div>
+                                    <p class="text-3xl font-extrabold text-gray-900">3 / 4</p>
+                                    <p class="text-sm text-gray-500 mt-1">Class goals completed</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-2xl shadow-lg border-b-4 border-accent card">
+                                    <div class="text-xs font-semibold text-accent uppercase mb-2">Assignments Due</div>
+                                    <p class="text-3xl font-extrabold text-gray-900">${pendingAssignments}</p>
+                                    <p class="text-sm text-gray-500 mt-1">Pending submissions</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-2xl shadow-lg border-b-4 border-green-500 card">
+                                    <div class="text-xs font-semibold text-green-600 uppercase mb-2">Average Score</div>
+                                    <p class="text-3xl font-extrabold text-gray-900">89%</p>
+                                    <p class="text-sm text-gray-500 mt-1">Across all activities</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+                                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20v-2c0-.656-.126-1.283-.356-1.857M9 20H4v-2a3 3 0 015-2.236M9 20v-2a3 3 0 00-3-3H4m15.535-1.127a3 3 0 01-5.062 0M12 10V6m0 0h.01M16 12H8v-2h8v2z" /></svg>
+                                        Class Performance
+                                    </h2>
+                                    <ul class="divide-y divide-gray-100">
+                                        <li class="py-3 flex items-center justify-between">
+                                            <span class="font-medium">Aisha K.</span>
+                                            <div class="w-1/2"><div class="progress-bar"><div class="progress-fill bg-primary" style="width: 85%;"></div></div></div>
+                                            <span class="text-sm text-primary font-semibold">85%</span>
+                                        </li>
+                                        <li class="py-3 flex items-center justify-between">
+                                            <span class="font-medium">Ben M.</span>
+                                            <div class="w-1/2"><div class="progress-bar"><div class="progress-fill bg-primary" style="width: 92%;"></div></div></div>
+                                            <span class="text-sm text-primary font-semibold">92%</span>
+                                        </li>
+                                        <li class="py-3 flex items-center justify-between bg-yellow-50 rounded-lg -mx-2 px-2">
+                                            <span class="font-bold text-yellow-700">Chloe L. (Needs help)</span>
+                                            <div class="w-1/2"><div class="progress-bar"><div class="progress-fill bg-red-500" style="width: 45%;"></div></div></div>
+                                            <span class="text-sm text-red-500 font-bold">45%</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+                                        Quick Actions
+                                    </h2>
+                                    <div class="space-y-3">
+                                        <button onclick="switchPage('assignments')" class="w-full p-3 bg-secondary text-primary font-semibold rounded-xl hover:bg-indigo-100 transition flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                            </svg>
+                                            Create Assignment
+                                        </button>
+                                        <button onclick="switchPage('resources')" class="w-full p-3 bg-secondary text-primary font-semibold rounded-xl hover:bg-indigo-100 transition flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                            </svg>
+                                            Upload Resource
+                                        </button>
+                                        <button onclick="switchPage('online-classes')" class="w-full p-3 bg-secondary text-primary font-semibold rounded-xl hover:bg-indigo-100 transition flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                                            </svg>
+                                            Start Online Class
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                gradebook: {
+                    title: 'Gradebook',
+                    greeting: 'Track and manage student grades and performance.',
+                    content: () => {
+                        return `
+                            <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                                <div class="p-6 border-b border-gray-200">
+                                    <h2 class="text-xl font-bold text-gray-800">Student Grades</h2>
+                                    <p class="text-gray-600 mt-1">View and manage student performance across all assignments</p>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Math</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Science</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">English</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">History</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Average</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200">
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10 bg-primary text-white rounded-full flex items-center justify-center font-bold">AK</div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900">Aisha Khan</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">92%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">88%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">95%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">90%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">91%</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10 bg-accent text-white rounded-full flex items-center justify-center font-bold">BM</div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900">Ben Miller</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">85%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">92%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">78%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">88%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">86%</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10 bg-red-500 text-white rounded-full flex items-center justify-center font-bold">CL</div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900">Chloe Lawson</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">72%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">65%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">68%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">70%</td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">69%</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                assignments: {
+                    title: 'Assignments',
+                    greeting: 'Create and manage assignments for your students.',
+                    content: () => {
+                        const assignments = getTeacherAssignments();
+                        
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Create New Assignment</h2>
+                                    <form id="create-assignment-form" class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Assignment Title</label>
+                                            <input type="text" id="assignment-title" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" placeholder="Enter assignment title" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                                            <select id="assignment-subject" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+                                                <option value="">Select Subject</option>
+                                                <option value="Mathematics">Mathematics</option>
+                                                <option value="Science">Science</option>
+                                                <option value="English">English</option>
+                                                <option value="History">History</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
+                                            <input type="date" id="assignment-due-date" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Instructions</label>
+                                            <textarea id="assignment-instructions" rows="4" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" placeholder="Add assignment instructions" required></textarea>
+                                        </div>
+                                        <button type="submit" class="w-full p-3 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition">Create Assignment</button>
+                                    </form>
+                                </div>
+                                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Recent Assignments</h2>
+                                    <div class="space-y-4" id="assignments-list">
+                                        ${assignments.map(assignment => `
+                                            <div class="p-4 border border-gray-200 rounded-xl">
+                                                <div class="flex justify-between items-start">
+                                                    <div>
+                                                        <h3 class="font-semibold text-gray-800">${assignment.title}</h3>
+                                                        <p class="text-sm text-gray-600 mt-1">Due: ${new Date(assignment.dueDate).toLocaleDateString()}</p>
+                                                        <p class="text-sm text-gray-500 mt-1">${assignment.instructions}</p>
+                                                    </div>
+                                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">${assignment.subject}</span>
+                                                </div>
+                                                <div class="mt-3 flex space-x-2">
+                                                    <button class="text-sm text-primary hover:underline">Edit</button>
+                                                    <button class="text-sm text-gray-500 hover:underline">View Submissions</button>
+                                                    <button class="text-sm text-red-500 hover:underline delete-assignment" data-id="${assignment.id}">Delete</button>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                resources: {
+                    title: 'Teaching Resources',
+                    greeting: 'Access and share educational materials with your students.',
+                    content: () => {
+                        const resources = getTeacherResources();
+                        
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">My Resources</h2>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        ${resources.map(resource => `
+                                            <div class="p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition">
+                                                <div class="flex items-start">
+                                                    <div class="flex-shrink-0 h-10 w-10 bg-primary text-white rounded-lg flex items-center justify-center">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                        </svg>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <h3 class="font-semibold text-gray-800">${resource.title}</h3>
+                                                        <p class="text-sm text-gray-600 mt-1">${resource.subject} • ${resource.gradeLevel}</p>
+                                                        <p class="text-sm text-gray-500 mt-1">${resource.description}</p>
+                                                        <div class="mt-2 flex space-x-2">
+                                                            <button class="text-xs text-primary hover:underline">Edit</button>
+                                                            <button class="text-xs text-gray-500 hover:underline">Share</button>
+                                                            <button class="text-xs text-red-500 hover:underline delete-resource" data-id="${resource.id}">Delete</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Upload New Resource</h2>
+                                    <form id="create-resource-form" class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Resource Title</label>
+                                            <input type="text" id="resource-title" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" placeholder="Enter resource title" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                                            <select id="resource-subject" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+                                                <option value="">Select Subject</option>
+                                                <option value="Mathematics">Mathematics</option>
+                                                <option value="Science">Science</option>
+                                                <option value="English">English</option>
+                                                <option value="History">History</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Grade Level</label>
+                                            <select id="resource-grade-level" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
+                                                <option value="">Select Grade</option>
+                                                <option value="Grade 5">Grade 5</option>
+                                                <option value="Grade 6">Grade 6</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                                            <textarea id="resource-description" rows="3" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" placeholder="Enter resource description" required></textarea>
+                                        </div>
+                                        <button type="submit" class="w-full p-3 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition">Upload Resource</button>
+                                    </form>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                analytics: {
+                    title: 'Analytics',
+                    greeting: 'Gain insights into student performance and engagement.',
+                    content: () => {
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Class Performance Overview</h2>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium text-gray-700">Mathematics</span>
+                                                <span class="text-sm font-medium text-gray-700">84%</span>
+                                            </div>
+                                            <div class="progress-bar"><div class="progress-fill bg-primary" style="width: 84%;"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium text-gray-700">Science</span>
+                                                <span class="text-sm font-medium text-gray-700">79%</span>
+                                            </div>
+                                            <div class="progress-bar"><div class="progress-fill bg-green-500" style="width: 79%;"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium text-gray-700">English</span>
+                                                <span class="text-sm font-medium text-gray-700">88%</span>
+                                            </div>
+                                            <div class="progress-bar"><div class="progress-fill bg-purple-500" style="width: 88%;"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm font-medium text-gray-700">History</span>
+                                                <span class="text-sm font-medium text-gray-700">82%</span>
+                                            </div>
+                                            <div class="progress-bar"><div class="progress-fill bg-yellow-500" style="width: 82%;"></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Assignment Completion Rate</h2>
+                                    <div class="flex items-center justify-center h-64">
+                                        <div class="relative w-40 h-40">
+                                            <svg class="w-full h-full" viewBox="0 0 36 36">
+                                                <path d="M18 2.0845
+                                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                                    fill="none"
+                                                    stroke="#eee"
+                                                    stroke-width="3"/>
+                                                <path d="M18 2.0845
+                                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                                    fill="none"
+                                                    stroke="#4f46e5"
+                                                    stroke-width="3"
+                                                    stroke-dasharray="75, 100"/>
+                                                <text x="18" y="20.5" text-anchor="middle" fill="#4f46e5" font-size="8" font-weight="bold">75%</text>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <p class="text-center text-gray-600 mt-4">75% of assignments submitted on time</p>
+                                </div>
+                            </div>
+                            <div class="mt-6 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                <h2 class="text-xl font-bold text-gray-800 mb-4">Student Engagement</h2>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="p-4 bg-secondary rounded-xl text-center">
+                                        <p class="text-2xl font-bold text-primary">92%</p>
+                                        <p class="text-sm text-gray-600">Average Attendance</p>
+                                    </div>
+                                    <div class="p-4 bg-green-50 rounded-xl text-center">
+                                        <p class="text-2xl font-bold text-green-600">4.2</p>
+                                        <p class="text-sm text-gray-600">Avg. Participation (1-5)</p>
+                                    </div>
+                                    <div class="p-4 bg-purple-50 rounded-xl text-center">
+                                        <p class="text-2xl font-bold text-purple-600">88%</p>
+                                        <p class="text-sm text-gray-600">Homework Completion</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                profile: {
+                    title: 'Teacher Profile',
+                    greeting: 'Manage your professional profile and qualifications.',
+                    content: () => {
+                        const teacherProfiles = getTeacherProfiles();
+                        const profile = teacherProfiles[currentUser.email] || {
+                            qualifications: '',
+                            experience: '',
+                            bio: '',
+                            specialization: '',
+                            contact: currentUser.email
+                        };
+                        
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Profile Information</h2>
+                                    <form id="teacher-profile-form" class="space-y-4">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                                                <input type="text" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="${currentUser ? currentUser.name.split(' ')[0] : ''}">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                                                <input type="text" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="${currentUser ? currentUser.name.split(' ')[1] || '' : ''}">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                            <input type="email" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="${currentUser ? currentUser.email : ''}">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Qualifications</label>
+                                            <textarea id="teacher-qualifications" rows="3" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" placeholder="List your qualifications and certifications">${profile.qualifications}</textarea>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Teaching Experience</label>
+                                            <textarea id="teacher-experience" rows="2" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" placeholder="Describe your teaching experience">${profile.experience}</textarea>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Specialization</label>
+                                            <input type="text" id="teacher-specialization" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" placeholder="Your teaching specialization" value="${profile.specialization}">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+                                            <textarea id="teacher-bio" rows="4" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" placeholder="Tell students about yourself and your teaching philosophy">${profile.bio}</textarea>
+                                        </div>
+                                        <button type="submit" class="w-full p-3 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition">Save Profile</button>
+                                    </form>
+                                </div>
+                                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Profile Preview</h2>
+                                    <div class="teacher-profile p-6 text-white">
+                                        <div class="text-center mb-4">
+                                            <div class="h-20 w-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
+                                                ${currentUser ? currentUser.name.charAt(0) : 'T'}
+                                            </div>
+                                            <h3 class="text-xl font-bold mt-2">${currentUser ? currentUser.name : 'Teacher'}</h3>
+                                            <p class="text-white text-opacity-80">${profile.specialization || 'Subject Teacher'}</p>
+                                        </div>
+                                        <div class="mt-4 space-y-3">
+                                            <div>
+                                                <p class="font-semibold">Qualifications</p>
+                                                <p class="text-sm text-white text-opacity-90">${profile.qualifications || 'Not specified'}</p>
+                                            </div>
+                                            <div>
+                                                <p class="font-semibold">Experience</p>
+                                                <p class="text-sm text-white text-opacity-90">${profile.experience || 'Not specified'}</p>
+                                            </div>
+                                            <div>
+                                                <p class="font-semibold">Contact</p>
+                                                <p class="text-sm text-white text-opacity-90">${currentUser ? currentUser.email : ''}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                'online-classes': {
+                    title: 'Online Classes',
+                    greeting: 'Conduct live classes and interact with your students in real-time.',
+                    content: () => {
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Virtual Classroom</h2>
+                                    <div class="video-call-container p-4 mb-4">
+                                        <div class="bg-gray-800 rounded-lg h-64 flex items-center justify-center">
+                                            <div class="text-white text-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                                </svg>
+                                                <p>Live Video Feed</p>
+                                                <p class="text-sm text-gray-400">Students will see your video here</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-4">
+                                        <button class="flex-1 p-3 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Start Class
+                                        </button>
+                                        <button class="flex-1 p-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            </svg>
+                                            Share Screen
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Class Chat</h2>
+                                    <div class="chat-container border border-gray-200 rounded-xl p-4 mb-4">
+                                        <div class="space-y-4" id="chat-messages">
+                                            ${getChatMessages().map(msg => `
+                                                <div class="${msg.sender === currentUser.email ? 'bg-primary text-white ml-8' : 'bg-gray-100 mr-8'} p-3 rounded-xl">
+                                                    <p class="font-semibold text-sm">${msg.senderName}</p>
+                                                    <p>${msg.message}</p>
+                                                    <p class="text-xs ${msg.sender === currentUser.email ? 'text-blue-100' : 'text-gray-500'} mt-1">${new Date(msg.timestamp).toLocaleTimeString()}</p>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <input type="text" id="chat-input" placeholder="Type your message..." class="flex-1 p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary">
+                                        <button id="send-message" class="px-4 py-3 bg-primary text-white rounded-xl hover:bg-indigo-700 transition">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="mt-4 p-3 bg-yellow-50 rounded-xl">
+                                        <p class="text-sm text-yellow-800">
+                                            <span class="font-semibold">Tip:</span> Use this chat to communicate with students during online classes.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                settings: {
+                    title: 'Settings',
+                    greeting: 'Manage your account and application preferences.',
+                    content: () => {
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Account Settings</h2>
+                                    <form class="space-y-4">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                                                <input type="text" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="${currentUser ? currentUser.name.split(' ')[0] : ''}">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                                                <input type="text" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="${currentUser ? currentUser.name.split(' ')[1] || '' : ''}">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                            <input type="email" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="${currentUser ? currentUser.email : ''}">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">School/Institution</label>
+                                            <input type="text" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="Achievers Academy">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Grade Level</label>
+                                            <select class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary">
+                                                <option>Grade 5</option>
+                                                <option>Grade 6</option>
+                                                <option>Multiple Grades</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="w-full p-3 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition">Save Changes</button>
+                                    </form>
+                                </div>
+                                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Notification Preferences</h2>
+                                    <div class="space-y-4">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="font-medium text-gray-800">Assignment Submissions</p>
+                                                <p class="text-sm text-gray-600">Get notified when students submit assignments</p>
+                                            </div>
+                                            <label class="relative inline-flex items-center cursor-pointer">
+                                                <input type="checkbox" class="sr-only peer" checked>
+                                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                            </label>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="font-medium text-gray-800">Grade Updates</p>
+                                                <p class="text-sm text-gray-600">Get notified when grades are updated</p>
+                                            </div>
+                                            <label class="relative inline-flex items-center cursor-pointer">
+                                                <input type="checkbox" class="sr-only peer" checked>
+                                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                            </label>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="font-medium text-gray-800">System Updates</p>
+                                                <p class="text-sm text-gray-600">Get notified about platform updates</p>
+                                            </div>
+                                            <label class="relative inline-flex items-center cursor-pointer">
+                                                <input type="checkbox" class="sr-only peer">
+                                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            },
+            student: {
+                dashboard: {
+                    title: 'Student Dashboard',
+                    greeting: 'Track your progress, manage assignments, and earn achievements.',
+                    content: () => {
+                        const assignments = getStudentAssignments();
+                        const pendingAssignments = assignments.filter(a => a.status === 'pending').length;
+                        const completedAssignments = assignments.filter(a => a.status === 'completed').length;
+                        
+                        return `
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="md:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-3 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10a2 2 0 100-4 2 2 0 000 4z" /></svg>
+                                        My Learning Progress
+                                    </h2>
+                                    <p class="text-sm text-gray-500 mb-6">Your completion rate across all modules.</p>
+                                    <div class="progress-bar mb-3"><div class="progress-fill bg-primary" style="width: 68%;"></div></div>
+                                    <div class="flex justify-between font-bold text-lg">
+                                        <span>Total Progress</span>
+                                        <span class="text-primary">68% Complete</span>
+                                    </div>
+                                    <div class="mt-6 grid grid-cols-2 gap-4">
+                                        <div class="bg-secondary p-4 rounded-xl text-center">
+                                            <p class="text-2xl font-bold text-primary">${pendingAssignments}</p>
+                                            <p class="text-sm text-gray-600">Pending Assignments</p>
+                                        </div>
+                                        <div class="bg-green-50 p-4 rounded-xl text-center">
+                                            <p class="text-2xl font-bold text-green-600">${completedAssignments}</p>
+                                            <p class="text-sm text-gray-600">Completed</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="md:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 text-center card">
+                                    <div class="text-5xl mb-2">⭐</div>
+                                    <h2 class="text-xl font-bold text-gray-800 mb-2">Next Achievement</h2>
+                                    <p class="text-sm text-gray-500 mb-4">Close to unlocking "Master of Ecosystems"!</p>
+                                    <div class="progress-bar h-2"><div class="progress-fill bg-accent" style="width: 90%;"></div></div>
+                                    <button onclick="switchPage('achievements')" class="mt-4 px-4 py-2 bg-accent text-white font-semibold rounded-xl hover:bg-yellow-600 transition">View Badges</button>
+                                </div>
+                            </div>
+
+                            <div class="mt-8 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h.01M8 11h.01M12 11h.01M16 11h.01M7 21h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                    Upcoming Assignments
+                                </h2>
+                                <ul class="divide-y divide-gray-100">
+                                    ${assignments.filter(a => a.status === 'pending').map(assignment => `
+                                        <li class="py-3 flex items-center justify-between">
+                                            <div>
+                                                <p class="font-semibold text-gray-800">${assignment.title}</p>
+                                                <p class="text-sm text-red-500">Due: ${new Date(assignment.dueDate).toLocaleDateString()}</p>
+                                            </div>
+                                            <button class="px-3 py-1 bg-primary text-white rounded-lg text-sm hover:bg-indigo-700 transition start-assignment" data-id="${assignment.id}">Start Now</button>
+                                        </li>
+                                    `).join('')}
+                                    ${assignments.filter(a => a.status === 'completed').map(assignment => `
+                                        <li class="py-3 flex items-center justify-between bg-secondary rounded-lg -mx-2 px-2">
+                                            <div>
+                                                <p class="font-semibold text-gray-800">${assignment.title}</p>
+                                                <p class="text-sm text-green-600">Completed: Score ${assignment.grade}%</p>
+                                            </div>
+                                            <span class="text-sm text-green-600 font-bold">Graded</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+
+                            <div class="mt-8 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                <h2 class="text-xl font-bold text-gray-800 mb-4">Available Teachers</h2>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="teacher-profile p-4 text-white">
+                                        <div class="flex items-center">
+                                            <div class="h-12 w-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center font-bold text-lg mr-4">
+                                                T
+                                            </div>
+                                            <div>
+                                                <h3 class="font-bold">Demo Teacher</h3>
+                                                <p class="text-white text-opacity-80 text-sm">Science & Mathematics</p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 text-sm">
+                                            <p class="font-semibold">Qualifications:</p>
+                                            <p class="text-white text-opacity-90">M.Ed. in Science Education, B.Sc. in Biology</p>
+                                            <p class="font-semibold mt-2">Experience:</p>
+                                            <p class="text-white text-opacity-90">8 years teaching experience</p>
+                                        </div>
+                                        <button onclick="switchPage('online-classes')" class="w-full mt-3 bg-white bg-opacity-20 hover:bg-opacity-30 text-white font-semibold py-2 rounded-lg transition">
+                                            View Profile & Schedule
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                assignments: {
+                    title: 'My Assignments',
+                    greeting: 'View and submit your assignments.',
+                    content: () => {
+                        const assignments = getStudentAssignments();
+                        const pendingAssignments = assignments.filter(a => a.status === 'pending');
+                        const completedAssignments = assignments.filter(a => a.status === 'completed');
+                        
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Pending Assignments</h2>
+                                    <div class="space-y-4">
+                                        ${pendingAssignments.map(assignment => `
+                                            <div class="p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition">
+                                                <div class="flex justify-between items-start">
+                                                    <div>
+                                                        <h3 class="font-semibold text-gray-800">${assignment.title}</h3>
+                                                        <p class="text-sm text-gray-600 mt-1">Due: ${new Date(assignment.dueDate).toLocaleDateString()}</p>
+                                                        <p class="text-sm text-red-500 mt-1">${assignment.subject} • ${getDaysRemaining(assignment.dueDate)} days remaining</p>
+                                                    </div>
+                                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Not Started</span>
+                                                </div>
+                                                <div class="mt-3 flex space-x-2">
+                                                    <button class="text-sm bg-primary text-white px-3 py-1 rounded-lg hover:bg-indigo-700 transition start-assignment" data-id="${assignment.id}">Start Assignment</button>
+                                                    <button class="text-sm text-gray-500 hover:underline">View Instructions</button>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Completed Assignments</h2>
+                                    <div class="space-y-4">
+                                        ${completedAssignments.map(assignment => `
+                                            <div class="p-4 border border-gray-200 rounded-xl bg-green-50">
+                                                <div class="flex justify-between items-start">
+                                                    <div>
+                                                        <h3 class="font-semibold text-gray-800">${assignment.title}</h3>
+                                                        <p class="text-sm text-gray-600 mt-1">Submitted: ${new Date(assignment.dueDate).toLocaleDateString()}</p>
+                                                        <p class="text-sm text-green-600 mt-1">${assignment.subject} • Score: ${assignment.grade}%</p>
+                                                    </div>
+                                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Graded</span>
+                                                </div>
+                                                <div class="mt-3 flex space-x-2">
+                                                    <button class="text-sm text-primary hover:underline">View Feedback</button>
+                                                    <button class="text-sm text-gray-500 hover:underline">Review Answers</button>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                resources: {
+                    title: 'Study Resources',
+                    greeting: 'Access learning materials and resources for your subjects.',
+                    content: () => {
+                        const resources = getTeacherResources();
+                        
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Available Resources</h2>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        ${resources.map(resource => `
+                                            <div class="p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition">
+                                                <div class="flex items-start">
+                                                    <div class="flex-shrink-0 h-10 w-10 bg-primary text-white rounded-lg flex items-center justify-center">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                        </svg>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <h3 class="font-semibold text-gray-800">${resource.title}</h3>
+                                                        <p class="text-sm text-gray-600 mt-1">${resource.subject} • ${resource.gradeLevel}</p>
+                                                        <p class="text-sm text-gray-500 mt-1">${resource.description}</p>
+                                                        <div class="mt-2">
+                                                            <button class="text-xs text-primary hover:underline">View Resource</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">My Favorites</h2>
+                                    <div class="space-y-4">
+                                        <div class="p-3 border border-gray-200 rounded-xl flex items-center">
+                                            <div class="flex-shrink-0 h-8 w-8 bg-primary text-white rounded-lg flex items-center justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                                </svg>
+                                            </div>
+                                            <div class="ml-3">
+                                                <p class="text-sm font-medium text-gray-800">Algebra Practice Problems</p>
+                                                <p class="text-xs text-gray-600">Mathematics</p>
+                                            </div>
+                                        </div>
+                                        <div class="p-3 border border-gray-200 rounded-xl flex items-center">
+                                            <div class="flex-shrink-0 h-8 w-8 bg-primary text-white rounded-lg flex items-center justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                                </svg>
+                                            </div>
+                                            <div class="ml-3">
+                                                <p class="text-sm font-medium text-gray-800">Science Lab Guidelines</p>
+                                                <p class="text-xs text-gray-600">Science</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-6">
+                                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Recently Viewed</h3>
+                                        <ul class="text-sm text-gray-600 space-y-1">
+                                            <li class="hover:text-primary cursor-pointer">• Ecosystems Study Guide</li>
+                                            <li class="hover:text-primary cursor-pointer">• Essay Writing Tips</li>
+                                            <li class="hover:text-primary cursor-pointer">• Math Formula Sheet</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                grades: {
+                    title: 'My Grades',
+                    greeting: 'Track your academic performance across all subjects.',
+                    content: () => {
+                        const grades = getStudentGrades();
+                        
+                        return `
+                            <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden card">
+                                <div class="p-6 border-b border-gray-200">
+                                    <h2 class="text-xl font-bold text-gray-800">Grade Overview</h2>
+                                    <p class="text-gray-600 mt-1">Your current grades across all subjects</p>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Grade</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trend</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Assignment</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Class Average</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200">
+                                            ${grades.map(grade => `
+                                                <tr>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <div class="flex items-center">
+                                                            <div class="flex-shrink-0 h-10 w-10 ${getSubjectColor(grade.subject)} text-white rounded-lg flex items-center justify-center">
+                                                                <span class="font-bold">${grade.subject.charAt(0)}</span>
+                                                            </div>
+                                                            <div class="ml-4">
+                                                                <div class="text-sm font-medium text-gray-900">${grade.subject}</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getGradeColor(grade.currentGrade)}">${grade.currentGrade}%</span>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ${grade.trend === 'up' ? 'text-green-500' : 'text-red-500'}" viewBox="0 0 20 20" fill="currentColor">
+                                                            <path fill-rule="evenodd" d="${grade.trend === 'up' ? 'M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z' : 'M14.707 10.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 12.586V5a1 1 0 012 0v7.586l2.293-2.293a1 1 0 011.414 0z'}" clip-rule="evenodd" />
+                                                        </svg>
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${grade.lastAssignment}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${grade.classAverage}%</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                achievements: {
+                    title: 'Achievements',
+                    greeting: 'Track your progress and unlock new achievements.',
+                    content: () => {
+                        const achievements = getStudentAchievements();
+                        const unlockedAchievements = achievements.filter(a => a.unlocked);
+                        const lockedAchievements = achievements.filter(a => !a.unlocked);
+                        
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">My Badges</h2>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                        ${unlockedAchievements.map(achievement => `
+                                            <div class="bg-secondary p-4 rounded-xl text-center">
+                                                <div class="text-3xl mb-2">${achievement.icon}</div>
+                                                <p class="font-semibold text-gray-800">${achievement.title}</p>
+                                                <p class="text-xs text-gray-600">${achievement.description}</p>
+                                            </div>
+                                        `).join('')}
+                                        ${lockedAchievements.map(achievement => `
+                                            <div class="bg-gray-100 p-4 rounded-xl text-center opacity-50">
+                                                <div class="text-3xl mb-2">${achievement.icon}</div>
+                                                <p class="font-semibold text-gray-800">${achievement.title}</p>
+                                                <p class="text-xs text-gray-600">${achievement.description}</p>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Progress Towards Next Achievement</h2>
+                                    <div class="space-y-6">
+                                        ${lockedAchievements.map(achievement => `
+                                            <div>
+                                                <div class="flex justify-between mb-1">
+                                                    <span class="text-sm font-medium text-gray-700">${achievement.title}</span>
+                                                    <span class="text-sm font-medium text-gray-700">${achievement.progress}%</span>
+                                                </div>
+                                                <div class="progress-bar"><div class="progress-fill bg-accent" style="width: ${achievement.progress}%;"></div></div>
+                                                <p class="text-xs text-gray-600 mt-1">${achievement.description}</p>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <div class="mt-6 p-4 bg-secondary rounded-xl">
+                                        <h3 class="font-semibold text-gray-800 mb-2">Achievement Tips</h3>
+                                        <ul class="text-sm text-gray-600 space-y-1">
+                                            <li>• Complete assignments early to unlock the "Quick Learner" badge</li>
+                                            <li>• Review your notes daily to improve your test scores</li>
+                                            <li>• Participate in class discussions to earn participation points</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                'online-classes': {
+                    title: 'Online Classes',
+                    greeting: 'Join live classes and interact with your teachers and classmates.',
+                    content: () => {
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Live Classroom</h2>
+                                    <div class="video-call-container p-4 mb-4">
+                                        <div class="bg-gray-800 rounded-lg h-64 flex items-center justify-center">
+                                            <div class="text-white text-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                                </svg>
+                                                <p>Teacher's Live Video</p>
+                                                <p class="text-sm text-gray-400">Class will start soon</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-4">
+                                        <button class="flex-1 p-3 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Join Class
+                                        </button>
+                                        <button class="flex-1 p-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                                            </svg>
+                                            Raise Hand
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Class Chat</h2>
+                                    <div class="chat-container border border-gray-200 rounded-xl p-4 mb-4">
+                                        <div class="space-y-4" id="chat-messages">
+                                            ${getChatMessages().map(msg => `
+                                                <div class="${msg.sender === currentUser.email ? 'bg-primary text-white ml-8' : 'bg-gray-100 mr-8'} p-3 rounded-xl">
+                                                    <p class="font-semibold text-sm">${msg.senderName}</p>
+                                                    <p>${msg.message}</p>
+                                                    <p class="text-xs ${msg.sender === currentUser.email ? 'text-blue-100' : 'text-gray-500'} mt-1">${new Date(msg.timestamp).toLocaleTimeString()}</p>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <input type="text" id="chat-input" placeholder="Type your message..." class="flex-1 p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary">
+                                        <button id="send-message" class="px-4 py-3 bg-primary text-white rounded-xl hover:bg-indigo-700 transition">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="mt-4 p-3 bg-blue-50 rounded-xl">
+                                        <p class="text-sm text-blue-800">
+                                            <span class="font-semibold">Note:</span> Use this chat to ask questions during online classes.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                <h2 class="text-xl font-bold text-gray-800 mb-4">Scheduled Classes</h2>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Teacher</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200">
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10 bg-primary text-white rounded-lg flex items-center justify-center font-bold">S</div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900">Science</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Demo Teacher</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Tomorrow, 10:00 AM</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">45 minutes</td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <button class="px-3 py-1 bg-primary text-white text-sm rounded-lg hover:bg-indigo-700 transition">Join</button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <div class="flex items-center">
+                                                        <div class="flex-shrink-0 h-10 w-10 bg-green-500 text-white rounded-lg flex items-center justify-center font-bold">M</div>
+                                                        <div class="ml-4">
+                                                            <div class="text-sm font-medium text-gray-900">Mathematics</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Demo Teacher</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Friday, 2:00 PM</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">60 minutes</td>
+                                                <td class="px-6 py-4 whitespace-nowrap">
+                                                    <button class="px-3 py-1 bg-gray-300 text-gray-600 text-sm rounded-lg cursor-not-allowed" disabled>Upcoming</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                settings: {
+                    title: 'Settings',
+                    greeting: 'Manage your account and application preferences.',
+                    content: () => {
+                        return `
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Account Settings</h2>
+                                    <form class="space-y-4">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                                                <input type="text" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="${currentUser ? currentUser.name.split(' ')[0] : ''}">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                                                <input type="text" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="${currentUser ? currentUser.name.split(' ')[1] || '' : ''}">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                            <input type="email" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" value="${currentUser ? currentUser.email : ''}">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Grade Level</label>
+                                            <select class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary">
+                                                <option>Grade 5</option>
+                                                <option>Grade 6</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Change Password</label>
+                                            <input type="password" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" placeholder="Enter new password">
+                                        </div>
+                                        <button type="submit" class="w-full p-3 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition">Save Changes</button>
+                                    </form>
+                                </div>
+                                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-xl border border-gray-200 card">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-4">Notification Preferences</h2>
+                                    <div class="space-y-4">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="font-medium text-gray-800">Assignment Reminders</p>
+                                                <p class="text-sm text-gray-600">Get reminded about upcoming assignments</p>
+                                            </div>
+                                            <label class="relative inline-flex items-center cursor-pointer">
+                                                <input type="checkbox" class="sr-only peer" checked>
+                                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                            </label>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="font-medium text-gray-800">Grade Updates</p>
+                                                <p class="text-sm text-gray-600">Get notified when grades are posted</p>
+                                            </div>
+                                            <label class="relative inline-flex items-center cursor-pointer">
+                                                <input type="checkbox" class="sr-only peer" checked>
+                                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                            </label>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="font-medium text-gray-800">New Resources</p>
+                                                <p class="text-sm text-gray-600">Get notified about new study materials</p>
+                                            </div>
+                                            <label class="relative inline-flex items-center cursor-pointer">
+                                                <input type="checkbox" class="sr-only peer">
+                                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="mt-6">
+                                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Appearance</h3>
+                                        <div class="flex space-x-2">
+                                            <button class="px-3 py-2 bg-primary text-white rounded-lg text-sm">Light</button>
+                                            <button class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition">Dark</button>
+                                            <button class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition">Auto</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            }
+        };
+
+        // Helper functions
+        const getDaysRemaining = (dueDate) => {
+            const today = new Date();
+            const due = new Date(dueDate);
+            const diffTime = due - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays > 0 ? diffDays : 0;
+        };
+
+        const getSubjectColor = (subject) => {
+            const colors = {
+                'Mathematics': 'bg-primary',
+                'Science': 'bg-green-500',
+                'English': 'bg-purple-500',
+                'History': 'bg-yellow-500'
+            };
+            return colors[subject] || 'bg-gray-500';
+        };
+
+        const getGradeColor = (grade) => {
+            if (grade >= 90) return 'bg-green-100 text-green-800';
+            if (grade >= 80) return 'bg-blue-100 text-blue-800';
+            if (grade >= 70) return 'bg-yellow-100 text-yellow-800';
+            return 'bg-red-100 text-red-800';
+        };
+
+        // Navigation templates
+        const teacherNav = `
+            <a href="#" data-page="dashboard" class="nav-link flex items-center p-3 text-lg font-semibold text-primary bg-secondary rounded-xl hover:bg-secondary/70 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M12 20.354a4 4 0 110-5.292M12 13a4 4 0 100-8 4 4 0 000 8z" /></svg>
+                Dashboard
+            </a>
+            <a href="#" data-page="gradebook" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-8v8m-4-8v8M4 16h16" /></svg>
+                Gradebook
+            </a>
+            <a href="#" data-page="assignments" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                Assignments
+            </a>
+            <a href="#" data-page="resources" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                Resources
+            </a>
+            <a href="#" data-page="online-classes" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                Online Classes
+            </a>
+            <a href="#" data-page="profile" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                My Profile
+            </a>
+            <a href="#" data-page="analytics" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                Analytics
+            </a>
+            <a href="#" data-page="settings" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                Settings
+            </a>
+        `;
+
+        const studentNav = `
+            <a href="#" data-page="dashboard" class="nav-link flex items-center p-3 text-lg font-semibold text-primary bg-secondary rounded-xl hover:bg-secondary/70 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                Dashboard
+            </a>
+            <a href="#" data-page="assignments" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                Assignments
+            </a>
+            <a href="#" data-page="resources" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                Resources
+            </a>
+            <a href="#" data-page="grades" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-8v8m-4-8v8M4 16h16" /></svg>
+                Grades
+            </a>
+            <a href="#" data-page="online-classes" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                Online Classes
+            </a>
+            <a href="#" data-page="achievements" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.27a11.95 11.95 0 010 17.15c-4.43 4.42-11.66 4.42-16.09 0-4.43-4.42-4.43-11.66 0-16.09 4.43-4.42 11.66-4.42 16.09 0z" /></svg>
+                Achievements
+            </a>
+            <a href="#" data-page="settings" class="nav-link flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                Settings
+            </a>
+        `;
+
+        // Role switching
+        const switchRole = (role) => {
+            currentRole = role;
+            
+            // Update role buttons
+            elements.roleButtons.forEach(btn => {
+                if (btn.dataset.role === role) {
+                    btn.classList.add('bg-primary', 'text-white');
+                    btn.classList.remove('text-gray-600', 'hover:bg-gray-100');
+                } else {
+                    btn.classList.remove('bg-primary', 'text-white');
+                    btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+                }
+            });
+
+            // Update navigation
+            if (role === 'teacher') {
+                elements.navLinks.innerHTML = teacherNav;
+            } else {
+                elements.navLinks.innerHTML = studentNav;
+            }
+
+            // Update page content
+            switchPage(currentPage);
+            
+            // Add event listeners to navigation links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = e.currentTarget.getAttribute('data-page');
+                    switchPage(page);
+                    
+                    // Update active link
+                    document.querySelectorAll('.nav-link').forEach(navLink => {
+                        navLink.classList.remove('text-primary', 'bg-secondary');
+                        navLink.classList.add('text-gray-600');
+                    });
+                    e.currentTarget.classList.add('text-primary', 'bg-secondary');
+                    e.currentTarget.classList.remove('text-gray-600');
+                    
+                    // Close mobile sidebar
+                    if (window.innerWidth < 1024) {
+                        elements.sidebar.classList.add('-translate-x-full');
+                    }
+                });
+            });
+        };
+
+        // Page switching
+        const switchPage = (page) => {
+            currentPage = page;
+            
+            // Update page title and greeting
+            if (pageContent[currentRole] && pageContent[currentRole][page]) {
+                elements.currentPageTitle.textContent = pageContent[currentRole][page].title;
+                elements.currentGreeting.textContent = pageContent[currentRole][page].greeting;
+                elements.dashboardContent.innerHTML = pageContent[currentRole][page].content();
+                
+                // Add animation
+                elements.dashboardContent.classList.remove('fade-in');
+                void elements.dashboardContent.offsetWidth; // Trigger reflow
+                elements.dashboardContent.classList.add('fade-in');
+                
+                // Add event listeners for dynamic content
+                addEventListenersForPage(page);
+            }
+        };
+
+        // Add event listeners for dynamic page content
+        const addEventListenersForPage = (page) => {
+            // Teacher profile form
+            if (page === 'profile' && currentRole === 'teacher') {
+                const teacherProfileForm = document.getElementById('teacher-profile-form');
+                if (teacherProfileForm) {
+                    teacherProfileForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const profiles = getTeacherProfiles();
+                        profiles[currentUser.email] = {
+                            qualifications: document.getElementById('teacher-qualifications').value,
+                            experience: document.getElementById('teacher-experience').value,
+                            bio: document.getElementById('teacher-bio').value,
+                            specialization: document.getElementById('teacher-specialization').value,
+                            contact: currentUser.email
+                        };
+                        saveTeacherProfiles(profiles);
+                        alert('Profile updated successfully!');
+                    });
+                }
+            }
+
+            // Chat functionality for online classes
+            if (page === 'online-classes') {
+                const chatInput = document.getElementById('chat-input');
+                const sendMessageBtn = document.getElementById('send-message');
+                
+                if (chatInput && sendMessageBtn) {
+                    const sendMessage = () => {
+                        const message = chatInput.value.trim();
+                        if (message) {
+                            const messages = getChatMessages();
+                            messages.push({
+                                id: 'msg_' + Date.now(),
+                                sender: currentUser.email,
+                                senderName: currentUser.name,
+                                message: message,
+                                timestamp: new Date().toISOString(),
+                                type: 'message'
+                            });
+                            saveChatMessages(messages);
+                            chatInput.value = '';
+                            switchPage('online-classes'); // Refresh to show new message
+                        }
+                    };
+
+                    sendMessageBtn.addEventListener('click', sendMessage);
+                    chatInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            sendMessage();
+                        }
+                    });
+                }
+            }
+
+            // Existing event listeners for assignments and resources...
+            if (page === 'assignments' && currentRole === 'teacher') {
+                // Teacher assignment creation
+                const createAssignmentForm = document.getElementById('create-assignment-form');
+                if (createAssignmentForm) {
+                    createAssignmentForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const title = document.getElementById('assignment-title').value;
+                        const subject = document.getElementById('assignment-subject').value;
+                        const dueDate = document.getElementById('assignment-due-date').value;
+                        const instructions = document.getElementById('assignment-instructions').value;
+                        
+                        if (title && subject && dueDate && instructions) {
+                            const assignments = getTeacherAssignments();
+                            const newAssignment = {
+                                id: 'assignment_' + Date.now(),
+                                title: title,
+                                subject: subject,
+                                dueDate: dueDate,
+                                instructions: instructions,
+                                status: 'active'
+                            };
+                            assignments.push(newAssignment);
+                            saveTeacherAssignments(assignments);
+                            
+                            // Reset form
+                            createAssignmentForm.reset();
+                            
+                            // Refresh page content
+                            switchPage('assignments');
+                            
+                            // Show success message
+                            alert('Assignment created successfully!');
+                        }
+                    });
+                }
+                
+                // Assignment deletion
+                document.querySelectorAll('.delete-assignment').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const assignmentId = e.target.getAttribute('data-id');
+                        const assignments = getTeacherAssignments();
+                        const updatedAssignments = assignments.filter(a => a.id !== assignmentId);
+                        saveTeacherAssignments(updatedAssignments);
+                        
+                        // Refresh page content
+                        switchPage('assignments');
+                        
+                        // Show success message
+                        alert('Assignment deleted successfully!');
+                    });
+                });
+            }
+            
+            if (page === 'resources' && currentRole === 'teacher') {
+                // Teacher resource creation
+                const createResourceForm = document.getElementById('create-resource-form');
+                if (createResourceForm) {
+                    createResourceForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const title = document.getElementById('resource-title').value;
+                        const subject = document.getElementById('resource-subject').value;
+                        const gradeLevel = document.getElementById('resource-grade-level').value;
+                        const description = document.getElementById('resource-description').value;
+                        
+                        if (title && subject && gradeLevel && description) {
+                            const resources = getTeacherResources();
+                            const newResource = {
+                                id: 'resource_' + Date.now(),
+                                title: title,
+                                subject: subject,
+                                gradeLevel: gradeLevel,
+                                description: description
+                            };
+                            resources.push(newResource);
+                            saveTeacherResources(resources);
+                            
+                            // Reset form
+                            createResourceForm.reset();
+                            
+                            // Refresh page content
+                            switchPage('resources');
+                            
+                            // Show success message
+                            alert('Resource uploaded successfully!');
+                        }
+                    });
+                }
+                
+                // Resource deletion
+                document.querySelectorAll('.delete-resource').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const resourceId = e.target.getAttribute('data-id');
+                        const resources = getTeacherResources();
+                        const updatedResources = resources.filter(r => r.id !== resourceId);
+                        saveTeacherResources(updatedResources);
+                        
+                        // Refresh page content
+                        switchPage('resources');
+                        
+                        // Show success message
+                        alert('Resource deleted successfully!');
+                    });
+                });
+            }
+            
+            if ((page === 'dashboard' || page === 'assignments') && currentRole === 'student') {
+                // Student assignment starting
+                document.querySelectorAll('.start-assignment').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const assignmentId = e.target.getAttribute('data-id');
+                        const assignments = getStudentAssignments();
+                        const assignment = assignments.find(a => a.id === assignmentId);
+                        
+                        if (assignment && assignment.status === 'pending') {
+                            if (confirm(`Start working on "${assignment.title}"?`)) {
+                                // In a real app, this would open the assignment
+                                alert(`Opening "${assignment.title}"...`);
+                                
+                                // Mark as in progress (simulated)
+                                assignment.status = 'in-progress';
+                                saveStudentAssignments(assignments);
+                                
+                                // Refresh page content
+                                switchPage(page);
+                            }
+                        }
+                    });
+                });
+            }
+        };
+
+        // Role button listeners
+        elements.roleButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (currentUser) {
+                    // Update user role in database
+                    users[currentUser.email].role = btn.dataset.role;
+                    saveUsers();
+                    
+                    currentUser.role = btn.dataset.role;
+                    saveCurrentUser(currentUser);
+                    switchRole(currentUser.role);
+                }
+            });
+        });
+
+        // Mobile sidebar toggle
+        elements.menuToggle.addEventListener('click', () => {
+            elements.sidebar.classList.toggle('-translate-x-full');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (event) => {
+            if (window.innerWidth < 1024 && 
+                !elements.sidebar.contains(event.target) && 
+                !elements.menuToggle.contains(event.target)) {
+                elements.sidebar.classList.add('-translate-x-full');
+            }
+        });
+
+        // Initialize data and check authentication
+        initializeData();
+        if (!checkExistingAuth()) {
+            showAuth();
+        }
+    </script>
+</body>
+</html>
